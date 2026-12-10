@@ -11,6 +11,7 @@ const LINKS = [
 export default function Nav({ name }) {
   const [active, setActive] = useState("");
   const [progress, setProgress] = useState(0);
+  const [open, setOpen] = useState(false); // mobile menu
 
   useEffect(() => {
     const onScroll = () => {
@@ -24,11 +25,17 @@ export default function Nav({ name }) {
       }
       setActive(cur);
     };
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
 
+  const close = () => setOpen(false);
   const initials = name
     .split(" ")
     .map((p) => p[0])
@@ -38,25 +45,42 @@ export default function Nav({ name }) {
   return (
     <>
       <div className="progress" style={{ transform: `scaleX(${progress})` }} />
-      <nav className="nav">
-        <a href="#top" className="nav-brand">
+      <nav className={`nav ${open ? "is-open" : ""}`}>
+        <a href="#top" className="nav-brand" onClick={close}>
           <span className="nav-logo">{initials}</span>
           <span className="nav-name">{name}</span>
         </a>
 
-        <ul>
-          {LINKS.map(([id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} className={active === id ? "on" : ""}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="nav-menu" id="nav-menu">
+          <ul>
+            {LINKS.map(([id, label]) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className={active === id ? "on" : ""}
+                  onClick={close}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="#contact" className="nav-cta" onClick={close}>
+            Hire me <span>↗</span>
+          </a>
+        </div>
 
-        <a href="#contact" className="nav-cta">
-          Hire me
-        </a>
+        <button
+          className="nav-toggle"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="nav-menu"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </nav>
     </>
   );
